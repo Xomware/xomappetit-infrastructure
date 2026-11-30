@@ -42,9 +42,6 @@ module "web" {
   # whose useRequireAuth hook redirects to /auth/sign-in?next=… — infinite loop.
   enable_subroute_rewrite = true
 
-  # S3
-  kms_key_arn = aws_kms_alias.web_app.target_key_arn
-
   # CloudFront
   waf_acl_arn               = data.aws_ssm_parameter.shared_cloudfront_waf_arn.value
   spa_error_path            = var.custom_error_response_page_path

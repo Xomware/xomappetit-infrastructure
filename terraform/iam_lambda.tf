@@ -32,20 +32,6 @@ data "aws_iam_policy_document" "lambda_role_policy" {
     ]
   }
 
-  # KMS - For DynamoDB encryption
-  statement {
-    effect = "Allow"
-    actions = [
-      "kms:Decrypt",
-      "kms:Encrypt",
-      "kms:GenerateDataKey",
-      "kms:DescribeKey"
-    ]
-    resources = [
-      aws_kms_key.dynamodb.arn
-    ]
-  }
-
   # SSM - Scoped to app parameters
   statement {
     effect = "Allow"
