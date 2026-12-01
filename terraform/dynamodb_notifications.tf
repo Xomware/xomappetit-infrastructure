@@ -17,8 +17,7 @@ resource "aws_dynamodb_table" "notifications" {
   range_key                   = "sortKey"
 
   server_side_encryption {
-    enabled     = true
-    kms_key_arn = aws_kms_alias.dynamodb.target_key_arn
+    enabled = false
   }
 
   point_in_time_recovery {
