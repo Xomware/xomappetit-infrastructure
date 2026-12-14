@@ -1,5 +1,5 @@
 ########################################
-# Dining pivot lambdas — restaurants/*, dishes/*, visits/*, discover/*.
+# Dining pivot lambdas — restaurants/*, dishes/*, visits/*, discover/*, groups/*.
 # Function names are xomappetit-<service>-<name> to match the backend
 # deploy workflow (functions/<service>-<name>/).
 ########################################
@@ -34,6 +34,14 @@ locals {
       description = "Add dishes to a restaurant (exact-name dedupe)"
     },
     {
+      service     = "dishes"
+      name        = "import"
+      description = "Draft dishes from a menu photo or URL (JSON-LD, else Claude)"
+      # Claude call on an image or page text; must finish inside API Gateway's 29s.
+      memory_size = 512
+      timeout     = 29
+    },
+    {
       service     = "visits"
       name        = "log"
       description = "Log a visit with ratings and dish ratings; recomputes scores"
@@ -58,16 +66,48 @@ locals {
       name        = "nearby"
       description = "Restaurants near a point ranked by friends or everyone Bayesian score"
     },
+    {
+      service     = "groups"
+      name        = "create"
+      description = "Create a group of the caller's friends"
+    },
+    {
+      service     = "groups"
+      name        = "list"
+      description = "Groups the caller belongs to"
+    },
+    {
+      service     = "groups"
+      name        = "get"
+      description = "Group detail with members' ranked restaurants and dishes"
+    },
+    {
+      service     = "groups"
+      name        = "edit"
+      description = "Owner renames a group or adds/removes members"
+    },
+    {
+      service     = "groups"
+      name        = "leave"
+      description = "Leave a group; owner leaving deletes it"
+    },
+    {
+      service     = "groups"
+      name        = "delete"
+      description = "Owner deletes a group"
+    },
   ]
 
   dining_lambda_variables = merge(local.lambda_variables, {
-    RESTAURANTS_TABLE_NAME = aws_dynamodb_table.restaurants.id
-    CELLS_TABLE_NAME       = aws_dynamodb_table.cells.id
-    DISHES_TABLE_NAME      = aws_dynamodb_table.dishes.id
-    VISITS_TABLE_NAME      = aws_dynamodb_table.visits.id
-    USER_SCORES_TABLE_NAME = aws_dynamodb_table.user_scores.id
-    SCORES_TABLE_NAME      = aws_dynamodb_table.scores.id
-    TILES_BUCKET           = aws_s3_bucket.tiles.id
+    RESTAURANTS_TABLE_NAME   = aws_dynamodb_table.restaurants.id
+    CELLS_TABLE_NAME         = aws_dynamodb_table.cells.id
+    DISHES_TABLE_NAME        = aws_dynamodb_table.dishes.id
+    VISITS_TABLE_NAME        = aws_dynamodb_table.visits.id
+    USER_SCORES_TABLE_NAME   = aws_dynamodb_table.user_scores.id
+    SCORES_TABLE_NAME        = aws_dynamodb_table.scores.id
+    TILES_BUCKET             = aws_s3_bucket.tiles.id
+    GROUPS_TABLE_NAME        = aws_dynamodb_table.groups.id
+    GROUP_MEMBERS_TABLE_NAME = aws_dynamodb_table.group_members.id
   })
 }
 
@@ -80,7 +120,7 @@ resource "aws_lambda_function" "dining" {
   handler          = "index.handler"
   runtime          = var.lambda_runtime
   memory_size      = lookup(each.value, "memory_size", var.lambda_memory_size)
-  timeout          = var.lambda_timeout
+  timeout          = lookup(each.value, "timeout", var.lambda_timeout)
   role             = aws_iam_role.lambda_role.arn
 
   environment {
