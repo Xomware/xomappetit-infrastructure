@@ -76,6 +76,17 @@ locals {
       invoke_arn  = aws_lambda_function.moderation[l.name].invoke_arn
     } if l.service == "reports"
   ]
+
+  dining_endpoints = {
+    for svc in distinct([for l in local.dining_lambdas : l.service]) : svc => [
+      for l in local.dining_lambdas : {
+        name        = l.name
+        path_part   = l.name
+        http_method = "POST"
+        invoke_arn  = aws_lambda_function.dining["${l.service}-${l.name}"].invoke_arn
+      } if l.service == svc
+    ]
+  }
 }
 
 module "api" {
@@ -102,5 +113,9 @@ module "api" {
     notifications = { path_prefix = "notifications", endpoints = local.notifications_endpoints }
     blocks        = { path_prefix = "blocks", endpoints = local.blocks_endpoints }
     reports       = { path_prefix = "reports", endpoints = local.reports_endpoints }
+    restaurants   = { path_prefix = "restaurants", endpoints = local.dining_endpoints["restaurants"] }
+    dishes        = { path_prefix = "dishes", endpoints = local.dining_endpoints["dishes"] }
+    visits        = { path_prefix = "visits", endpoints = local.dining_endpoints["visits"] }
+    discover      = { path_prefix = "discover", endpoints = local.dining_endpoints["discover"] }
   }
 }

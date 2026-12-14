@@ -122,6 +122,40 @@ data "aws_iam_policy_document" "github_actions_backend" {
     ]
     resources = ["arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.web_app_account.account_id}:function:${var.app_name}-*"]
   }
+
+  # The monthly build-tiles workflow writes tiles/<release>/ and latest.json.
+  statement {
+    sid    = "WriteTiles"
+    effect = "Allow"
+    actions = [
+      "s3:PutObject",
+      "s3:GetObject",
+      "s3:ListBucket",
+    ]
+    resources = [
+      aws_s3_bucket.tiles.arn,
+      "${aws_s3_bucket.tiles.arn}/*",
+    ]
+  }
+
+  # Cross-account reads of the public Overture release need an identity-policy
+  # allow too, once the workflow's duckdb picks up these role credentials.
+  statement {
+    sid     = "ReadOverture"
+    effect  = "Allow"
+    actions = ["s3:GetObject", "s3:ListBucket"]
+    resources = [
+      "arn:aws:s3:::overturemaps-us-west-2",
+      "arn:aws:s3:::overturemaps-us-west-2/*",
+    ]
+  }
+
+  statement {
+    sid       = "ReadTilesBucketName"
+    effect    = "Allow"
+    actions   = ["ssm:GetParameter"]
+    resources = [aws_ssm_parameter.tiles_bucket.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "github_actions_backend" {
