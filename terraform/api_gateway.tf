@@ -117,5 +117,6 @@ module "api" {
     dishes        = { path_prefix = "dishes", endpoints = local.dining_endpoints["dishes"] }
     visits        = { path_prefix = "visits", endpoints = local.dining_endpoints["visits"] }
     discover      = { path_prefix = "discover", endpoints = local.dining_endpoints["discover"] }
+    groups        = { path_prefix = "groups", endpoints = local.dining_endpoints["groups"] }
   }
 }

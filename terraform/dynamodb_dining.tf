@@ -213,3 +213,55 @@ resource "aws_dynamodb_table" "scores" {
 
   tags = merge(local.standard_tags, tomap({ "name" = "${var.app_name}-scores" }))
 }
+
+# groups — PK groupId. memberIds (includes owner) lives on the row; see PLAN-2.md.
+resource "aws_dynamodb_table" "groups" {
+  deletion_protection_enabled = true
+  name                        = "${var.app_name}-groups"
+  billing_mode                = "PAY_PER_REQUEST"
+  hash_key                    = "groupId"
+
+  server_side_encryption {
+    enabled = false
+  }
+
+  point_in_time_recovery {
+    enabled = true
+  }
+
+  attribute {
+    name = "groupId"
+    type = "S"
+  }
+
+  tags = merge(local.standard_tags, tomap({ "name" = "${var.app_name}-groups" }))
+}
+
+# group-members — one row per membership, for "my groups".
+resource "aws_dynamodb_table" "group_members" {
+  deletion_protection_enabled = true
+  name                        = "${var.app_name}-group-members"
+  billing_mode                = "PAY_PER_REQUEST"
+  hash_key                    = "userId"
+  range_key                   = "groupId"
+
+  server_side_encryption {
+    enabled = false
+  }
+
+  point_in_time_recovery {
+    enabled = true
+  }
+
+  attribute {
+    name = "userId"
+    type = "S"
+  }
+
+  attribute {
+    name = "groupId"
+    type = "S"
+  }
+
+  tags = merge(local.standard_tags, tomap({ "name" = "${var.app_name}-group-members" }))
+}
