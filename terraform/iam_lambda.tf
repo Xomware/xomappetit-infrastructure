@@ -65,6 +65,20 @@ data "aws_iam_policy_document" "lambda_role_policy" {
     ]
   }
 
+  # Tiles bucket. ListBucket is here so a missing tile comes back 404
+  # NoSuchKey rather than 403; nearby treats a missing tile as an empty cell.
+  statement {
+    effect    = "Allow"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.tiles.arn}/*"]
+  }
+
+  statement {
+    effect    = "Allow"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.tiles.arn]
+  }
+
   # X-Ray Tracing
   statement {
     effect = "Allow"
