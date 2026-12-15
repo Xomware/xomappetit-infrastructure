@@ -108,6 +108,7 @@ locals {
     TILES_BUCKET             = aws_s3_bucket.tiles.id
     GROUPS_TABLE_NAME        = aws_dynamodb_table.groups.id
     GROUP_MEMBERS_TABLE_NAME = aws_dynamodb_table.group_members.id
+    MENUS_FIND_FUNCTION_NAME = local.menus_find_name
   })
 }
 

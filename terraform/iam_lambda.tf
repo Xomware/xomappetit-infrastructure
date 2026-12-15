@@ -91,6 +91,13 @@ data "aws_iam_policy_document" "lambda_role_policy" {
     resources = ["*"]
   }
 
+  # restaurants-get starts menus-find asynchronously.
+  statement {
+    effect    = "Allow"
+    actions   = ["lambda:InvokeFunction"]
+    resources = ["arn:aws:lambda:${var.aws_region}:${local.web_app_account_id}:function:${local.menus_find_name}"]
+  }
+
   # API Gateway - Execute API
   statement {
     effect  = "Allow"
