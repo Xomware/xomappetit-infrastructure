@@ -10,8 +10,9 @@ locals {
       service     = "restaurants"
       name        = "nearby"
       description = "Restaurants near a point; lazily loads geohash-5 tiles from S3 into DynamoDB"
-      # Cold cells pull up to 9 tiles from S3 and BatchWrite them.
-      memory_size = 512
+      # A cold 25 mi or city search pulls up to ~300 tiles from S3 and
+      # BatchWrites them inside API Gateway's 29 s; memory buys the CPU.
+      memory_size = 1024
     },
     {
       service     = "restaurants"
